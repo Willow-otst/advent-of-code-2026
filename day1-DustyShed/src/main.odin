@@ -1,8 +1,11 @@
 package main
 
 import "core:fmt"
+import "core:mem"
 import "core:os"
+import "core:slice"
 import "core:strings"
+import "core:strconv"
 
 main :: proc() {
     if len(os.args) < 2 {
@@ -13,39 +16,58 @@ main :: proc() {
     path: string = os.args[1]
 
     contents: []u8
-    err: os.Error
+    os_err: os.Error
 
-    contents, err = os.read_entire_file(path, context.allocator)
-    if err != nil {
-        fmt.println("Error reading file:", err)
+    contents, os_err = os.read_entire_file(path, context.allocator)
+    if os_err != nil {
+        fmt.println("Error reading file:", os_err)
         return
     }
     defer delete(contents)
 
     lines: []string
-    lines, err = strings.split_lines(string(contents))
-    if err != nil {
-        fmt.println("Error splitting lines:", err)
+    alloc_err: mem.Allocator_Error
+
+    lines, alloc_err = strings.split_lines(string(contents))
+    if alloc_err != nil {
+        fmt.println("Error splitting lines:", alloc_err)
         return
     }
     defer delete(lines)
 
-    entries: map[string]int = make(map[string]int)
+    entries: map[int]int = make(map[int]int)
     defer delete(entries)
 
-    key: string
     value: int
     ok: bool
 
     for line in lines {
-        if value, ok := entries[line]; !ok {
-            entries[line] = 1
+        key: int
+        key, ok = strconv.parse_int(line)
+        if !ok { continue }
+        if value, ok = entries[key]; !ok {
+            entries[key] = 1
         } else {
-            entries[line] = value + 1
+            entries[key] = value + 1
         }
     }
 
-    for key, value in entries {
-        fmt.printf("%s : %d\n", key, value)
+    sorted: []slice.Map_Entry(int, int)
+    sorted, alloc_err = slice.map_entries(entries)
+    if alloc_err != nil {
+        fmt.println("Error extracting entries:", alloc_err)
+        return
     }
+    defer delete(sorted)
+
+    slice.sort_by(sorted, proc(a, b: slice.Map_Entry(int, int)) -> bool {
+        return a.value > b.value
+    })
+
+    answer: int = 1
+    for entry in sorted[:3] {
+        answer *= entry.key
+        fmt.printfln("%d: %d", entry.key, entry.value)
+    }
+    fmt.printfln("answer: %d", answer)
 }
