@@ -64,10 +64,17 @@ main :: proc() {
         return a.value > b.value
     })
 
-    answer: int = 1
+    answer1, answer2: int = 1, 1
     for entry in sorted[:3] {
-        answer *= entry.key
+        answer1 *= entry.key
         fmt.printfln("%d: %d", entry.key, entry.value)
     }
-    fmt.printfln("answer: %d", answer)
+
+    fmt.println("======")
+
+    for entry in sorted[len(sorted) - 3:] {
+        answer2 *= entry.key
+        fmt.printfln("%d: %d", entry.key, entry.value)
+    }
+    fmt.printfln("answer1: %d : answer2: %d", answer1, answer2)
 }
