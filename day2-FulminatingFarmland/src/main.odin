@@ -6,6 +6,7 @@ import "core:mem"
 import "core:strings"
 import "core:slice"
 import "core:strconv"
+import "core:unicode/utf8"
 
 @(rodata)
 WAYPOINTS: string = "roygbv"
@@ -64,5 +65,34 @@ main :: proc() {
 
     fmt.println("answer1: ", walkPoints(targetLine))
 
+    // Part 2
+    chars: []rune = utf8.string_to_runes(targetLine);
+    defer delete(chars)
 
+    slice.sort_by(chars, proc(a, b: rune) -> bool {
+        findIndex: proc(text: string, target: rune) -> int = proc(text: string, target: rune) -> int {
+            rune_pos: int = 0
+            for r in text {
+                if r == target {
+                    return rune_pos
+                }
+                rune_pos += 1
+            }
+            return -1
+        }
+
+        // find first occurence of char in waypoints
+        indexA: int = findIndex(WAYPOINTS, a)
+        indexB: int = findIndex(WAYPOINTS, b)
+
+        // sort by modulus value (index) ofset by -1
+        // so waypoints becomes oygbvr
+        // where o is valued lowest and r is valued highest
+        // then sort high to low
+        // ergo rybryb becomes rrbbyy
+        return (indexA + len(WAYPOINTS) - 1) % len(WAYPOINTS) > (indexB + len(WAYPOINTS) - 1) % len(WAYPOINTS)
+    })
+
+    targetLine = utf8.runes_to_string(chars)
+    fmt.println("answer2: ", walkPoints(targetLine))
 }
