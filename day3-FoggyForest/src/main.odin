@@ -7,19 +7,6 @@ import rl "vendor:raylib"
 
 import "utils"
 
-PushRolling :: proc(arr: ^[dynamic; $N]rl.Vector2, item: rl.Vector2) {
-    if (len(arr) == cap(arr)) {
-        pop_front(arr)
-    }
-    append(arr, item)
-}
-PushSecond :: proc(arr: ^[dynamic; $N]rl.Vector2, item: rl.Vector2) {
-    if (len(arr) == cap(arr)) {
-        pop(arr)
-    }
-    append(arr, item)
-}
-
 main :: proc() {
     content: []u8;   defer delete(content)
     lines: []string; defer delete(lines)
