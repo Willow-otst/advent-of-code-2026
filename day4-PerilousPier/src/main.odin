@@ -36,29 +36,27 @@ main :: proc() {
         }
         maxLen = len(code)-1
 
-        outer: for minLen < maxLen {
-            for char, ref in code {
-
-                if char != '?' &&
-                    rune(code[ref % minLen]) != '?' &&
-                    rune(code[ref % minLen]) != char {
-                        minLen += 1
-                        break
-                    }
-
-                // fmt.println(ref, len(code)-1, rune(code[ref % minLen]), char)
-                if ref == len(code)-1 {
-                    break outer
+        for i: int = 0; i <= minLen; i += 1 {
+            unique: [dynamic]rune
+            for j: int = i; j <= maxLen; j += minLen {
+                char: rune = rune(code[j])
+                if (char != '?' && !slice.contains(unique[:], char)) {
+                    append(&unique, char)
                 }
-            } // inner for
-        } // outer for
-        fmt.println(minLen, code)
+            }
+            if len(unique) > 1 {
+                i = 0
+                minLen += 1
+            }
+        }
+
         return minLen
     } // Find min
 
     answer1: int
     for line in lines {
         answer1 += findMinCode(line)
+        fmt.println(findMinCode(line), line)
     }
 
     fmt.println("a1: ", answer1)
