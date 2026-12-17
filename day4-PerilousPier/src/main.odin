@@ -16,26 +16,40 @@ main :: proc() {
 
 
     findMin :: proc(code: string) -> int {
-        chars := utf8.string_to_runes(code)
-
-        for length := 1; length <= len(chars); length += 1 {
-            valid := true
-
-            for i := length; i < len(chars); i += 1 {
-                if chars[i] != '?' &&
-                    chars[i] != '?' && // instruction position might be unknown
-                    chars[i] != chars[i % length] {
-                        valid = false
-                        break
-                    }
+        length: int = 1
+        searching: bool = true
+        for searching {
+            view: [dynamic]rune
+            for i: int = 0; i < length; i += 1 {
+                append(&view, '?')
             }
+            for i: int = 0; i < len(code); i += 1 {
+                a, b: rune
+                a = rune(code[i])
+                b = rune(view[i % length])
+                // fmt.println(a, b, length, i % length, view)
 
-            if valid {
-                return length
+                if a == '?' {
+                    if i == len(code)-1 {
+                        searching = false
+                    }
+                    continue
+                }
+                if b == '?' {
+                    view[i % length] = a
+                    b = a
+                }
+                if a != b {
+                    length += 1
+                    break
+                }
+                if i == len(code)-1 {
+                    searching = false
+                }
             }
         }
 
-        return len(chars)
+        return length
     }
 
     answer1: int
@@ -43,6 +57,7 @@ main :: proc() {
     for line in lines {
         answer1 += findMin(line)
     }
+    // fmt.println(findMin(lines[5]))
 
     fmt.println("a1: ", answer1)
 
