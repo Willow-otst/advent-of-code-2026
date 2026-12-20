@@ -9,10 +9,6 @@ import "core:strconv"
 // src
 import "utils"
 
-// commands: map[string]proc = make(map[string]proc(){
-//     "" = proc(){}
-// })
-
 CmdAppend :: proc(current, val: int) -> int {
     return (current * 10) + val if current != 0 else val
 }
@@ -52,6 +48,46 @@ CmdBksp :: proc(current: int) -> int {
     return clamp(current / 10, 0, max(int))
 }
 
+// commands: map[string]proc = make(map[string]proc(){
+//     "" = proc(){}
+// })
+
+Clean :: proc(str: string) -> string {
+    result: string = str
+    result = strings.trim(str, "[")
+    result = strings.trim(result, "]")
+    return result
+}
+Dispatch :: proc(current: int, instruction: string) -> int {
+    cmd: string = Clean(instruction)
+    if cmd == "bksp"{
+        return CmdBksp(current)
+    } else if cmd == "oct" {
+        return CmdOct(current)
+    } else if cmd[0] == '*' {
+        n: int
+        n, _ = strconv.parse_int(cmd[1:], 10)
+        return CmdMult(current, n)
+    } else if cmd[0] == '/' {
+        n: int
+        n, _ = strconv.parse_int(cmd[1:], 10)
+        return CmdDiv(current, n)
+    }
+    parts: []string = strings.split(cmd, "->"); defer delete(parts)
+    if len(parts) > 1 {
+        a, b: int
+        a, _ = strconv.parse_int(parts[0], 10)
+        b, _ = strconv.parse_int(parts[1], 10)
+        return CmdMove(current, a, b)
+    } else {
+        n: int
+        n, _ = strconv.parse_int(cmd, 10)
+        return CmdAppend(current, n)
+    }
+    assert(false, "Unreachable")
+    return 0
+}
+
 
 main :: proc() {
     content: []u8;   defer delete(content)
@@ -61,5 +97,6 @@ main :: proc() {
     parts: []string = strings.split(lines[0], " "); defer delete(parts)
     for part in parts {
         fmt.println(part)
+        fmt.println(Dispatch(9, part))
     }
 }
