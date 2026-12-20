@@ -115,4 +115,24 @@ main :: proc() {
     unique: []int = slice.unique(nums[:])
     answer1: int = math.sum(unique)
     fmt.println("a1: ", answer1)
+
+    // part 2
+    // find all possable in 0000 (0) to 9999
+
+    queue, visited: [dynamic]int
+    append(&queue, 0)
+    append(&visited, 0)
+    for len(queue) > 0 {
+        current: int = pop(&queue)
+        for part in parts {
+            next: int = Dispatch(current, part)
+            if next > 9999 || slice.contains(visited[:], next) { continue }
+            append(&queue, next)
+            append(&visited, next)
+        }
+    }
+    // slice.sort(visited[:])
+    // fmt.println(visited)
+    answer2: int = math.sum(visited[:])
+    fmt.println("a2: ", answer2)
 }
