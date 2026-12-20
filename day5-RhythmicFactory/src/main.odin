@@ -5,6 +5,7 @@ import "core:fmt"
 import "core:strings"
 import "core:slice"
 import "core:strconv"
+import "core:math"
 
 // src
 import "utils"
@@ -94,9 +95,24 @@ main :: proc() {
     lines: []string; defer delete(lines)
     content, lines = utils.GetFileLines()
 
+    nums: [dynamic]int; defer delete(nums)
     parts: []string = strings.split(lines[0], " "); defer delete(parts)
-    for part in parts {
-        fmt.println(part)
-        fmt.println(Dispatch(9, part))
+    for partA in parts {
+        for partB in parts {
+            for partC in parts {
+                current: int = 0
+                current = Dispatch(current, partA)
+                append(&nums, current)
+                current = Dispatch(current, partB)
+                append(&nums, current)
+                current = Dispatch(current, partC)
+                append(&nums, current)
+            }
+        }
     }
+
+    slice.sort(nums[:])
+    unique: []int = slice.unique(nums[:])
+    answer1: int = math.sum(unique)
+    fmt.println("a1: ", answer1)
 }
