@@ -7,7 +7,7 @@ import "core:slice"
 import "core:unicode/utf8"
 
 // src
-import "utils"
+import "aoc:utils"
 
 main :: proc() {
     content: []u8;   defer delete(content)

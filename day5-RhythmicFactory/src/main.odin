@@ -8,7 +8,7 @@ import "core:strconv"
 import "core:math"
 
 // src
-import "utils"
+import "aoc:utils"
 
 CmdAppend :: proc(current, val: int) -> int {
     return (current * 10) + val if current != 0 else val

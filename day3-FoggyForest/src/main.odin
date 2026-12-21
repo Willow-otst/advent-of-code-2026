@@ -5,7 +5,7 @@ import "core:strings"
 import "core:slice"
 import rl "vendor:raylib"
 
-import "utils"
+import "aoc:utils"
 
 main :: proc() {
     content: []u8;   defer delete(content)
