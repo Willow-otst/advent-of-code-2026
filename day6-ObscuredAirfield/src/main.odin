@@ -3,6 +3,8 @@ package main
 import "core:fmt"
 import "core:strings"
 import "core:slice"
+import rl "vendor:raylib"
+import "core:math"
 
 // src
 import "aoc:utils"
@@ -129,7 +131,35 @@ main :: proc() {
     fmt.println("a1: ", center)
 
     // part 2
+
+    // we can find the distance to the given nodes,
+    // so i think we should be able to find the coardinate of a node
+    // given the relative positions of the other 3 and the distances from
+    // them to our target
+    // ie the distance from a node to another creates a radius
+    // when 3 circles overlap, we will find our point
+
+    // WARN i normally dont hardcode vals for these puzzles
+    // but in order to avoid that for this part
+    // we would need to accept 3 points, 3 node ids, and a target node as input in addition to
+    // the input file
+    // while possable, i decided it was out if scope for what i wanted to do with this puzzle
+
+    // Points
+    pA, pB, pC: rl.Vector2
+    pA = {47, 30}
+    pB = {29, 59}
+    pC = {56, 35}
+
+    // Nodes
+    nA, nB, nC, target: Node
+    nA = "1"
+    nB = "2"
+    nC = "3"
+    target = "2026"
+
     // TODO
-    // answer2: int
-    // fmt.println("a2: ", answer2)
+
+    answer2: rl.Vector2
+    fmt.println("a2: ", answer2)
 }
